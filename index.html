@@ -125,9 +125,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--glow); outl
 .window b { position: absolute; width: .9cqw; height: .9cqw; background: var(--lamp); opacity: .8; }
 .moon { position: absolute; width: 5cqw; height: 5cqw; border-radius: 50%; background: #fff6d6; right: 3cqw; top: 2.4cqw; box-shadow: 0 0 4cqw #fff6d6; }
 
-.door { position: absolute; left: 47cqw; bottom: var(--deskH); width: 22cqw; height: 46cqw; max-height: 85%; background: linear-gradient(180deg, rgba(120,150,230,.12), rgba(120,150,230,.05)); border: 1px solid var(--line); border-radius: 1cqw 1cqw 0 0; overflow: hidden; }
-.boss { position: absolute; left: 50%; bottom: 0; width: 22cqw; transform-origin: bottom center; transform: translateX(-50%) scale(.45); opacity: 0; transition: opacity .3s; filter: blur(1px); }
-.boss.near { filter: none; }
+.door { position: absolute; left: 0; right: 0; top: 0; bottom: var(--deskH); z-index: 3; overflow: hidden; pointer-events: none; }
+.boss { position: absolute; left: -30cqw; bottom: 0; height: 40%; width: auto; transform: translateX(-50%); opacity: 0; filter: blur(1px) drop-shadow(0 0 1.4cqw rgba(255,79,109,.35)); }
+.boss.near { filter: drop-shadow(0 0 2cqw rgba(255,79,109,.75)); }
 
 .radar { position: absolute; left: 4cqw; top: 2.6cqw; width: 25cqw; height: 25cqw; border-radius: 50%; z-index: 3;
   background: radial-gradient(circle, rgba(94,242,214,.08) 0 30%, transparent 31%), radial-gradient(circle, transparent 0 58%, rgba(94,242,214,.12) 59% 60%, transparent 61%), rgba(5,12,24,.82);
@@ -203,11 +203,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--glow); outl
 .hearts span { position: absolute; bottom: 0; left: 50%; font-size: 6cqw; animation: float 1.8s ease-out forwards; color: var(--love); }
 @keyframes float { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), -55cqw) scale(1.2); opacity: 0; } }
 
-.bubble { position: absolute; left: 30cqw; top: 6cqw; z-index: 7; max-width: 52cqw; background: #fff; color: #1b1d33; padding: 2.2cqw 3cqw; border-radius: 3cqw; font-weight: 800; font-size: 3.6cqw; box-shadow: 0 2cqw 6cqw rgba(0,0,0,.4); transform: scale(0); transform-origin: 20% 100%; transition: transform .2s; }
+.bubble { position: absolute; left: 44cqw; top: 3cqw; z-index: 7; max-width: 52cqw; background: #fff; color: #1b1d33; padding: 2.2cqw 3cqw; border-radius: 3cqw; font-weight: 800; font-size: 3.6cqw; box-shadow: 0 2cqw 6cqw rgba(0,0,0,.4); transform: scale(0); transform-origin: 20% 100%; transition: transform .2s; }
 .bubble.on { transform: scale(1); }
 .bubble::after { content: ""; position: absolute; left: 4cqw; bottom: -2.4cqw; border: 1.4cqw solid transparent; border-top-color: #fff; }
 
-.stamp { position: absolute; left: 50%; top: 36%; z-index: 8; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; pointer-events: none; border: 1.2cqw solid var(--alert); color: var(--alert); border-radius: 3cqw; padding: 2cqw 5cqw; font-family: var(--f-display); font-size: 9cqw; text-align: center; line-height: 1.1; background: rgba(20,6,12,.75); white-space: nowrap; }
+.stamp { position: absolute; left: 50%; top: 52%; z-index: 8; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; pointer-events: none; border: 1.2cqw solid var(--alert); color: var(--alert); border-radius: 3cqw; padding: 2cqw 5cqw; font-family: var(--f-display); font-size: 9cqw; text-align: center; line-height: 1.1; background: rgba(20,6,12,.75); white-space: nowrap; }
 .stamp small { display: block; font-size: 4cqw; font-family: var(--f-body); font-weight: 800; }
 .stamp.go { animation: stamp 2.6s forwards; }
 .stamp.good { border-color: var(--work); color: var(--work); background: rgba(4,24,12,.75); }
@@ -231,7 +231,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--glow); outl
 .msg.gift { background: linear-gradient(90deg, rgba(255,122,184,.28), rgba(255,194,94,.12)); }
 .msg.gift b { color: var(--lamp); }
 @keyframes up { from { transform: translateY(8px); opacity: 0; } }
-.giftbanner { position: absolute; left: 3.4cqw; bottom: calc(100% + 1cqw); display: flex; align-items: center; gap: 2cqw; background: linear-gradient(90deg, var(--love), rgba(255,122,184,0)); border-radius: 99px; padding: 1cqw 8cqw 1cqw 1cqw; transform: translateX(-120%); transition: transform .3s; z-index: 6; }
+.giftbanner { position: absolute; left: 3.4cqw; top: 1cqw; display: flex; align-items: center; gap: 2cqw; background: linear-gradient(90deg, var(--love), rgba(255,122,184,0)); border-radius: 99px; padding: 1cqw 8cqw 1cqw 1cqw; transform: translateX(-120%); transition: transform .3s; z-index: 6; }
 .giftbanner.on { transform: none; }
 .giftbanner .gi { width: 9cqw; height: 9cqw; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 5.6cqw; }
 .giftbanner .gt { font-size: 3.2cqw; line-height: 1.2; color: #2a0716; font-weight: 800; }
@@ -298,6 +298,23 @@ kbd { font-family: var(--f-mono); font-size: 11px; background: rgba(255,255,255,
   .console { padding: 16px max(16px, env(safe-area-inset-left, 0px)) 24px; }
   .mctrl { display: flex; }
 }
+/* recording mode: the stage fills the viewport for a 9:16 short video */
+html.rec, html.rec body { background: var(--night); }
+html.rec body { padding: 0; }
+html.rec .wrap { display: block; }
+html.rec .stage { width: 100vw; height: 100vh; min-height: 0; border-radius: 0; box-shadow: none; }
+html.rec .console, html.rec .mctrl { display: none !important; }
+.scene { transform-origin: 70% 72%; transition: transform 3s ease-in; }
+.scene.zoom { transform: scale(1.14); }
+.scene.snap { transition-duration: .2s; }
+.hook { position: absolute; left: 4cqw; right: 4cqw; top: 34%; z-index: 12; text-align: center; font-family: var(--f-display); font-size: 15cqw; line-height: 1.05; color: #ffe14d; -webkit-text-stroke: 2.6cqw #141414; paint-order: stroke fill; opacity: 0; transform: scale(.5) rotate(-4deg); transition: opacity .2s, transform .4s cubic-bezier(.3,1.7,.5,1); pointer-events: none; }
+.hook.on { opacity: 1; transform: rotate(-4deg); }
+.hook small { display: block; font-size: 7cqw; color: #fff; -webkit-text-stroke: 1.8cqw #141414; margin-top: 2cqw; }
+.endcard { position: absolute; inset: 0; z-index: 13; background: rgba(8,12,28,.84); display: grid; place-content: center; justify-items: center; gap: 4cqw; text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; padding: 0 6cqw; }
+.endcard.on { opacity: 1; }
+.endcard b { font-family: var(--f-display); font-weight: 400; font-size: 15cqw; color: #ffe14d; -webkit-text-stroke: 2cqw #141414; paint-order: stroke fill; line-height: 1.05; }
+.endcard span { font-size: 5cqw; color: var(--ink); font-weight: 600; }
+.endcard .fb { background: var(--love); color: #2a0716; font-weight: 800; font-size: 6cqw; border-radius: 99px; padding: 2.6cqw 8cqw; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 }
@@ -393,7 +410,7 @@ kbd { font-family: var(--f-mono); font-size: 11px; background: rgba(255,255,255,
       <g class="paw pr"><ellipse cx="206" cy="256" rx="24" ry="15" fill="var(--fur)"/><path d="M198 262 L198 268 M206 263 L206 269 M214 262 L214 268" stroke="var(--fur2)" stroke-width="3" stroke-linecap="round"/></g>
     </svg>
     <div class="mug full" id="mug"></div>
-    <div class="desk"><div class="sub" id="sub">老板在开会，今天的 KPI 稳了</div><div class="disclaim">模拟直播 · 观众与礼物均为虚构</div></div>
+    <div class="desk"><div class="sub" id="sub">老板在开会，今天的 KPI 稳了</div><div class="disclaim" id="disclaim">模拟直播 · 观众与礼物均为虚构</div></div>
     <div class="hearts" id="hearts"></div>
     <div class="bubble" id="bubble">小糯，来我办公室一趟。</div>
     <div class="stamp" id="stamp">被抓了！<small>罚款 ¥300</small></div>
@@ -417,6 +434,8 @@ kbd { font-family: var(--f-mono); font-size: 11px; background: rgba(255,255,255,
     <button type="button" class="ib like" id="like" aria-label="点赞"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.8 0 6 3.8 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
     <button type="button" class="ib gift" id="giftBtn" aria-label="送礼物"><svg viewBox="0 0 24 24" fill="none" stroke="#2a0716" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg></button>
   </form>
+  <div class="hook" id="hook"></div>
+  <div class="endcard" id="endcard"></div>
   <div class="drawer" id="drawer" role="dialog" aria-label="礼物">
     <h3>送个礼物，帮阿糯续命 <button id="closeDrawer">收起</button></h3>
     <div class="gifts" id="gifts"></div>
@@ -470,6 +489,14 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = n => Math.round(n).toLocaleString('en-US');
+
+/* #rec plays a scripted skit for screen recording. It runs on a virtual clock so an
+   external renderer can step it frame by frame; opened in a browser it plays in real time. */
+const REC = location.hash === '#rec';
+if (REC) { document.documentElement.classList.add('rec'); document.getElementById('disclaim').textContent = '剧情演绎 · 非真实直播'; }
+let vt = 0, vq = [];
+const REC_TONES = [];
+function later(fn, ms) { if (REC) vq.push({ t: vt + ms / 1000, fn }); else setTimeout(fn, ms); }
 
 const DEFAULT = {
   mode: 'work', auto: true, focusSec: 21 * 60, slackCount: 17, caughtCount: 54, slackSec: 0,
@@ -636,7 +663,7 @@ function heart() {
   h.style.setProperty('--dx', rand(-30, 30) + 'px');
   h.style.color = pick(['var(--love)', 'var(--lamp)', 'var(--glow)']);
   $('hearts').appendChild(h);
-  setTimeout(() => h.remove(), 1800);
+  later(() => h.remove(), 1800);
 }
 function burst(n) {
   const c = $('confetti');
@@ -647,7 +674,7 @@ function burst(n) {
     p.style.animationDelay = rand(0, .6) + 's';
     p.style.animationDuration = rand(1.6, 2.8) + 's';
     c.appendChild(p);
-    setTimeout(() => p.remove(), 3600);
+    later(() => p.remove(), 3600);
   }
 }
 function stampShow(title, small, good) {
@@ -664,6 +691,7 @@ function altTab() { const a = $('alttab'); a.classList.remove('go'); void a.offs
 const sfx = (() => {
   let ctx = null, on = false;
   function tone(f, d = .08, type = 'square', v = .05, slide = 0) {
+    if (REC) { REC_TONES.push({ t: +vt.toFixed(4), f, d, type, v, slide }); return; }
     if (!on || !ctx) return;
     const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
@@ -680,11 +708,12 @@ const sfx = (() => {
     },
     key() { tone(rand(1800, 2600), .02, 'square', .012); },
     step() { tone(90, .12, 'sine', .25, -30); },
-    alarm() { tone(880, .12, 'square', .05); setTimeout(() => tone(660, .12, 'square', .05), 140); },
+    alarm() { tone(880, .12, 'square', .05); later(() => tone(660, .12, 'square', .05), 140); },
     caught() { tone(520, .5, 'sawtooth', .08, -400); },
-    gift() { tone(1046, .1, 'triangle', .07); setTimeout(() => tone(1568, .16, 'triangle', .07), 90); },
+    gift() { tone(1046, .1, 'triangle', .07); later(() => tone(1568, .16, 'triangle', .07), 90); },
     swoosh() { tone(400, .15, 'sine', .08, 900); },
-    good() { [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, .14, 'triangle', .07), i * 90)); }
+    beat() { tone(62, .18, 'sine', .35, -20); later(() => tone(55, .16, 'sine', .25, -15), 180); },
+    good() { [523, 659, 784].forEach((f, i) => later(() => tone(f, .14, 'triangle', .07), i * 90)); }
   };
 })();
 
@@ -722,7 +751,7 @@ function bossArrives() {
     stampShow(`被抓了！×${S.caughtCount}`, `罚款 ¥${fine}`); bubble(pick(BOSS_LINES)); say(pick(SUB.caught));
     stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
     sfx.caught(); log(`被老板抓到摸鱼，罚款 ¥${fine}`, 'bad');
-    for (let i = 0; i < 3; i++) setTimeout(() => viewerSay(pick(CHAT.caught)), 300 + i * 500);
+    for (let i = 0; i < 3; i++) later(() => viewerSay(pick(CHAT.caught)), 300 + i * 500);
   } else if (S.mode === 'work') {
     S.praise++; S.debt -= 100; bubble(pick(PRAISE_LINES)); sfx.good();
     stampShow('老板夸奖', '绩效 +1 · 债务 -¥100', true); log('老板路过，看到你在写代码，债务 -¥100', 'ok');
@@ -735,7 +764,7 @@ function startTalent() {
   S.energy = 0; S.talents++; S.mode = 'talent'; modeT = 6;
   stage.classList.add('talent'); burst(50); say(pick(SUB.talent));
   log('元气满了，开始表演才艺', 'pink');
-  for (let i = 0; i < 3; i++) setTimeout(() => viewerSay(pick(CHAT.talent)), 600 + i * 1200);
+  for (let i = 0; i < 3; i++) later(() => viewerSay(pick(CHAT.talent)), 600 + i * 1200);
 }
 
 /* ───── main loop ───── */
@@ -746,15 +775,15 @@ function tick(dt) {
   const B = S.boss;
   // boss movement
   if (B.away > 0) { B.away -= dt; B.target = 8; }
-  B.retarget -= dt;
-  if (B.retarget <= 0) {
+  if (!REC) B.retarget -= dt;
+  if (!REC && B.retarget <= 0) {
     B.retarget = rand(3, 7);
     B.target = B.away > 0 ? 8 : (Math.random() < .34 ? rand(.3, .9) : rand(3, 8));
   }
   const dir = Math.sign(B.target - B.d);
-  B.d = clamp(B.d + dir * Math.min(Math.abs(B.target - B.d), dt * (dir < 0 ? .8 : 1.4)), .3, 8);
+  if (!REC) B.d = clamp(B.d + dir * Math.min(Math.abs(B.target - B.d), dt * (dir < 0 ? .8 : 1.4)), .3, 8);
   B.angle += dt * .8;
-  if (B.d < 1 && !B.visited) { bossArrives(); B.target = rand(5, 8); B.retarget = rand(4, 8); }
+  if (!REC && B.d < 1 && !B.visited) { bossArrives(); B.target = rand(5, 8); B.retarget = rand(4, 8); }
   if (B.d > 3) B.visited = false;
   if (B.d < 2.5) {
     stepT -= dt;
@@ -787,7 +816,7 @@ function tick(dt) {
   if (S.energy >= 100 && (S.mode === 'work' || S.mode === 'slack')) startTalent();
 
   // simulated room
-  simChatT -= dt;
+  if (!REC) simChatT -= dt;
   if (simChatT <= 0) {
     simChatT = rand(1.2, 3.2);
     const pool = B.d < 2.5 && S.mode === 'slack' ? CHAT.warn : (S.mode === 'caught' ? CHAT.caught : CHAT[S.mode]);
@@ -795,7 +824,7 @@ function tick(dt) {
     S.viewers = clamp(S.viewers + Math.round(rand(-2, 3)), 40, 999);
     if (Math.random() < .2) sysSay(`${pick(NAMES)} 来了`);
   }
-  simGiftT -= dt;
+  if (!REC) simGiftT -= dt;
   if (simGiftT <= 0) {
     simGiftT = rand(7, 16);
     const r = Math.random();
@@ -815,7 +844,7 @@ function tick(dt) {
   if (bubbleT > 0) { bubbleT -= dt; if (bubbleT <= 0) $('bubble').classList.remove('on'); }
   ruleT -= dt; if (ruleT <= 0) { ruleT = 5; ruleI = (ruleI + 1) % RULES.length; $('rule').textContent = RULES[ruleI]; }
   subTimer -= dt;
-  if (subTimer <= 0) say(pick(SUB[S.mode] || SUB.work));
+  if (!REC && subTimer <= 0) say(pick(SUB[S.mode] || SUB.work));
   subShown = Math.min(subFull.length, subShown + dt * 18);
 }
 
@@ -843,7 +872,7 @@ function render() {
 
   $('focus').textContent = Math.floor(S.focusSec / 60);
   $('slacks').textContent = S.slackCount; $('caught').textContent = S.caughtCount;
-  const now = new Date();
+  const now = REC ? new Date(2026, 11, 1, 14, 46, 33 + Math.floor(vt)) : new Date();
   $('clock').textContent = `${WD[now.getDay()]} ${now.toTimeString().slice(0, 8)}`;
   $('ebar').style.width = S.energy + '%'; $('etext').textContent = Math.floor(S.energy) + '/100';
   $('likes').textContent = S.likes >= 10000 ? (S.likes / 10000).toFixed(1) + '万' : S.likes;
@@ -857,8 +886,11 @@ function render() {
   $('blip').style.top = (50 + Math.sin(B.angle) * r) + '%';
   const boss = $('boss');
   const near = clamp((4.5 - B.d) / 4, 0, 1);
-  boss.style.opacity = B.away > 0 ? 0 : near;
-  boss.style.transform = `translateX(-50%) scale(${.45 + near * .55})`;
+  boss.style.opacity = B.away > 0 ? 0 : Math.min(1, near * 3);
+  const H = 40 + near * 110;
+  boss.style.height = H + '%';
+  boss.style.bottom = Math.min(0, 95 - H) + '%';
+  boss.style.left = (-28 + near * 66) + 'cqw';
   boss.classList.toggle('near', B.d < 1.5);
 
   $('sub').textContent = subFull.slice(0, Math.floor(subShown)) || ' ';
@@ -897,7 +929,7 @@ const summon = () => { S.boss.away = 0; S.boss.target = .4; S.boss.retarget = 8;
 $('fakeBoss').onclick = summon;
 function like() { S.likes++; S.energy += .6; heart(); }
 $('like').onclick = like;
-$('likeBtn2').onclick = () => { for (let i = 0; i < 8; i++) setTimeout(like, i * 70); };
+$('likeBtn2').onclick = () => { for (let i = 0; i < 8; i++) later(like, i * 70); };
 $('follow').onclick = () => { S.follow = !S.follow; if (S.follow) { sysSay('你关注了夜班阿糯'); S.energy += 5; } };
 $('giftBtn').onclick = () => $('drawer').classList.toggle('on');
 $('closeDrawer').onclick = () => $('drawer').classList.remove('on');
@@ -913,14 +945,14 @@ $('form').addEventListener('submit', e => {
   $('say').value = '';
   addMsg(`<span class="who">你：</span>${esc(v)}`, 'me');
   if (/老板来了|老板来啦|快切/.test(v)) {
-    if (S.mode === 'slack') { setTimeout(() => { hide(); say(S.boss.d > 4 ? '吓死我了，老板根本没来！' : '谢谢提醒！好险好险'); }, 400); }
-    else setTimeout(() => viewerSay('哪呢哪呢'), 500);
+    if (S.mode === 'slack') { later(() => { hide(); say(S.boss.d > 4 ? '吓死我了，老板根本没来！' : '谢谢提醒！好险好险'); }, 400); }
+    else later(() => viewerSay('哪呢哪呢'), 500);
   } else if (/摸鱼|摸/.test(v)) {
-    if (S.mode === 'work' && S.boss.d > 3) setTimeout(() => { setMode('slack'); say('观众说摸，那就摸一会儿'); }, 600);
-    else if (S.mode === 'work') setTimeout(() => say('雷达还红着呢，等会儿再摸'), 600);
-  } else if (/加油|冲/.test(v)) { S.speed = Math.min(6, S.speed + .15); setTimeout(() => say('收到加油，手速 +0.15'), 500); }
-  else if (/才艺|表演/.test(v)) { S.energy += 8; setTimeout(() => say('元气 +8，满 100 就表演'), 500); }
-  else if (Math.random() < .5) setTimeout(() => viewerSay(pick(['同意', '+1', '哈哈哈', '说得对'])), 700);
+    if (S.mode === 'work' && S.boss.d > 3) later(() => { setMode('slack'); say('观众说摸，那就摸一会儿'); }, 600);
+    else if (S.mode === 'work') later(() => say('雷达还红着呢，等会儿再摸'), 600);
+  } else if (/加油|冲/.test(v)) { S.speed = Math.min(6, S.speed + .15); later(() => say('收到加油，手速 +0.15'), 500); }
+  else if (/才艺|表演/.test(v)) { S.energy += 8; later(() => say('元气 +8，满 100 就表演'), 500); }
+  else if (Math.random() < .5) later(() => viewerSay(pick(['同意', '+1', '哈哈哈', '说得对'])), 700);
 });
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -942,19 +974,81 @@ document.addEventListener('keydown', e => {
   });
 })();
 
+/* ───── scripted skit: 差 0.2 米 ───── */
+const SKIT = (() => {
+  const d = [[0, 6.5], [3.5, 6.5], [9, 2.4], [14.6, 1.2], [15.4, .8], [16.4, .8], [19.5, 6.5]];
+  const ev = [
+    [0, () => { $('hook').innerHTML = '差 0.2 米<small>就被老板抓到摸鱼</small>'; $('hook').classList.add('on'); say('上班第 1 天，欠公司 ¥15,600'); }],
+    [2.6, () => $('hook').classList.remove('on')],
+    [3.0, () => { setMode('slack'); say('雷达是绿的，摸一会儿'); }],
+    [3.6, () => viewerSay('摸！给我狠狠地摸', '摸鱼办主任')],
+    [4.8, () => viewerSay('这集我看过', '周五快乐')],
+    [5.8, () => sendGift('candy', 'yy_', 6)],
+    [6.8, () => say('就看一集，真的就一集')],
+    [7.6, () => viewerSay('鱼好可爱', '黄瓜大王')],
+    [9.0, () => { viewerSay('老板来了！！', '工位守护者'); say('等等……雷达怎么红了？'); }],
+    [9.9, () => viewerSay('快切快切！！', '提桶跑路')],
+    [10.6, () => { viewerSay('后面后面', '带薪如厕'); $('scene').classList.remove('snap'); $('scene').classList.add('zoom'); }],
+    [11.4, () => say('还剩 10 秒，看完这段就切')],
+    [12.2, () => viewerSay('完了完了', '咸鱼翻身失败')],
+    [13.0, () => viewerSay('Alt+Tab 啊！！', 'KPI战士')],
+    [13.7, () => viewerSay('1.3 米了！！', '老王不在')],
+    [14.6, () => { $('scene').classList.add('snap'); $('scene').classList.remove('zoom'); setMode('work'); say('……'); }],
+    [15.4, () => { S.boss.visited = true; bossArrives(); bubble('嗯，代码写得不错，继续保持。'); }],
+    [16.6, () => say('差 0.2 米。今天又活下来了')],
+    [17.0, () => viewerSay('影帝', '钙奶')],
+    [17.6, () => viewerSay('演技满分哈哈哈', 'Bin')],
+    [19.3, () => {
+      $('endcard').innerHTML = `<b>差 0.2 米</b><span>阿糯还债第 1 天 · 还欠 ¥${fmt(S.debt)}</span><div class="fb">关注阿糯，明天会被抓吗？</div>`;
+      $('endcard').classList.add('on');
+    }]
+  ];
+  for (let t = 9.4; t < 14.6; t += Math.max(.32, .7 - (t - 9.4) * .07)) ev.push([t, () => sfx.beat()]);
+  ev.sort((a, b) => a[0] - b[0]);
+  return { d, ev, len: 22 };
+})();
+let evI = 0;
+const born = new WeakMap();
+function recStep(dt) {
+  vt += dt;
+  const k = SKIT.d; let i = 0;
+  while (i < k.length - 2 && k[i + 1][0] <= vt) i++;
+  const [t0, d0] = k[i], [t1, d1] = k[i + 1];
+  S.boss.d = clamp(d0 + (d1 - d0) * clamp((vt - t0) / (t1 - t0), 0, 1), .3, 8);
+  while (evI < SKIT.ev.length && SKIT.ev[evI][0] <= vt) SKIT.ev[evI++][1]();
+  const due = vq.filter(q => q.t <= vt); vq = vq.filter(q => q.t > vt); due.forEach(q => q.fn());
+  tick(dt);
+}
+function syncAnims() {
+  for (const a of document.getAnimations()) {
+    if (!born.has(a)) { born.set(a, vt); a.pause(); }
+    a.currentTime = (vt - born.get(a)) * 1000;
+  }
+}
+if (REC) window.REC = { len: SKIT.len, tones: REC_TONES, frame(dt) { recStep(dt); render(); renderCode(); syncAnims(); } };
+
 function start(data) {
   S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), data || {});
   if (S.mode === 'caught' || S.mode === 'talent') S.mode = 'work';
   // a warm, mid-shift opening state
   typeChars(240);
+  if (REC) { S.mode = 'work'; S.boss.d = 6.5; S.boss.visited = false; }
   say(SUB.work[0]);
   ['这敲的啥代码', '还挺好听', '欠太多了，服了，不能举报了'].forEach((m, i) => viewerSay(m, ['钙奶', '黄瓜大王', 'PER'][i]));
   sysSay('Bin 分享了直播');
   sendGift('candy', 'yy_', 11);
   renderCode(); render();
+  if (REC) {
+    S.auto = false; S.debt = 15600; S.energy = 20; REC_TONES.length = 0;
+    if (window.__external) return;
+    let lt = performance.now();
+    const loop = t => { const dt = Math.min(.1, (t - lt) / 1000); lt = t; recStep(dt); render(); renderCode(); if (vt < SKIT.len + 1.5) requestAnimationFrame(loop); else location.reload(); };
+    requestAnimationFrame(loop);
+    return;
+  }
   requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 }
 window.claude?.hot?.snapshot?.(() => S);
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+if (REC) start({}); else window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
