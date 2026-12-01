@@ -1,0 +1,960 @@
+<title>夜班摸鱼直播间</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: one 9:19 phone "live room" stage — HUD on top, office scene in the middle, chat + gift bar at the bottom; a console column beside it on wide screens. */
+:root {
+  color-scheme: dark;
+  --night: #0a0f1f;
+  --wall: #151d3a;
+  --wall2: #1d2850;
+  --panel: rgba(9, 14, 32, .72);
+  --panel-solid: #121a36;
+  --line: rgba(160, 180, 255, .16);
+  --ink: #eef0ff;
+  --muted: #9aa3c9;
+  --glow: #5ef2d6;      /* monitor teal */
+  --glow-dim: #2a8f80;
+  --lamp: #ffc25e;      /* desk lamp amber */
+  --alert: #ff4f6d;
+  --love: #ff7ab8;
+  --work: #4fd88a;
+  --desk: #c99a63;
+  --desk2: #9c7243;
+  --fur: #e4e6f2;
+  --fur2: #a9b0cc;
+  --hood: #3b4aa0;
+  --hood2: #2b3778;
+  --pink: #ffb3c8;
+  --cat-ink: #1b1d33;
+  --code-bg: #070b16;
+  --f-display: "ZCOOL KuaiLe", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+html, body { height: 100%; }
+body {
+  background: radial-gradient(1200px 700px at 30% 0%, #18214a 0%, var(--night) 60%) fixed, var(--night);
+  color: var(--ink);
+  font-family: var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  box-sizing: border-box;
+}
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+
+.wrap { display: flex; gap: 28px; justify-content: center; align-items: flex-start; }
+
+/* ───────── stage ───────── */
+.stage {
+  container-type: inline-size;
+  position: relative;
+  width: min(440px, 100%);
+  height: min(940px, calc(100dvh - 24px));
+  min-height: 640px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--wall) 0%, var(--wall2) 58%, var(--night) 100%);
+  box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 0 0 1px var(--line);
+  display: flex; flex-direction: column;
+  flex: 0 0 auto;
+}
+.stage.shake { animation: shake .5s; }
+@keyframes shake { 20%{transform:translate(-6px,2px)} 40%{transform:translate(5px,-3px)} 60%{transform:translate(-4px,1px)} 80%{transform:translate(3px,0)} }
+
+/* header */
+.top { display: flex; align-items: center; gap: 2.4cqw; padding: 3.4cqw 3.4cqw 1.6cqw; position: relative; z-index: 5; }
+.host { display: flex; align-items: center; gap: 2cqw; background: var(--panel); border-radius: 99px; padding: 1.2cqw 1.2cqw 1.2cqw 1.2cqw; }
+.ava { width: 9.5cqw; height: 9.5cqw; border-radius: 50%; background: var(--fur); overflow: hidden; flex: none; border: 2px solid var(--glow); }
+.host b { display: block; font-family: var(--f-display); font-size: 4.2cqw; font-weight: 400; line-height: 1.1; }
+.host small { color: var(--muted); font-size: 2.9cqw; font-variant-numeric: tabular-nums; }
+.follow { background: var(--love); border: 0; border-radius: 99px; padding: 1.4cqw 3.4cqw; font-weight: 800; font-size: 3.4cqw; color: #2a0716; }
+.follow.on { background: var(--panel-solid); color: var(--muted); }
+.top .sp { flex: 1; }
+.viewers { display: flex; align-items: center; gap: 1.4cqw; }
+.vdots { display: flex; }
+.vdots i { width: 7cqw; height: 7cqw; border-radius: 50%; border: 2px solid var(--wall); margin-left: -2cqw; display: block; }
+.vcount { background: var(--panel); border-radius: 99px; padding: 1.4cqw 2.6cqw; font-size: 3.4cqw; font-variant-numeric: tabular-nums; }
+
+/* HUD */
+.hud { padding: 0 3.4cqw; display: grid; gap: 1.8cqw; position: relative; z-index: 5; }
+.debt { background: var(--panel); border: 1px solid var(--line); border-radius: 4cqw; padding: 2.4cqw 3cqw; display: grid; grid-template-columns: 1fr auto; gap: 1cqw 3cqw; align-items: center; }
+.debt .lab { font-family: var(--f-display); font-size: 4.6cqw; }
+.debt .num { font-family: var(--f-display); font-size: 7.6cqw; color: var(--alert); letter-spacing: .02em; font-variant-numeric: tabular-nums; transition: color .3s; }
+.debt .num.down { color: var(--work); }
+.bar { height: 1.6cqw; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .4s; }
+.debt .bar { grid-column: 1 / -1; }
+.debt .bar > i { background: linear-gradient(90deg, var(--work), var(--glow)); }
+.pk { text-align: right; font-size: 2.8cqw; color: var(--muted); line-height: 1.35; }
+.pk b { color: var(--lamp); font-size: 4.2cqw; font-variant-numeric: tabular-nums; }
+.pkbar { display: flex; height: 1.6cqw; border-radius: 99px; overflow: hidden; margin-top: .8cqw; width: 30cqw; }
+.pkbar i { display: block; height: 100%; transition: width .5s; }
+.pkbar .us { background: var(--love); }
+.pkbar .them { background: #6a7bd6; flex: 1; }
+
+.stats { display: flex; justify-content: space-between; align-items: center; font-size: 3.4cqw; font-variant-numeric: tabular-nums; gap: 2cqw; }
+.stats b { font-size: 4.4cqw; }
+.stats .clock { font-weight: 600; white-space: nowrap; }
+.row { display: flex; gap: 2cqw; align-items: center; }
+.status {
+  font-family: var(--f-display); font-size: 5.4cqw; padding: 1.6cqw 4cqw; border-radius: 99px; white-space: nowrap;
+  background: var(--work); color: #06260f; box-shadow: 0 0 0 1.2cqw rgba(79,216,138,.18); transition: background .25s, color .25s, box-shadow .25s;
+}
+.status[data-m="slack"] { background: var(--glow); color: #042a24; box-shadow: 0 0 0 1.2cqw rgba(94,242,214,.18); }
+.status[data-m="caught"] { background: var(--alert); color: #fff; box-shadow: 0 0 0 1.2cqw rgba(255,79,109,.25); animation: blink .4s steps(2) infinite; }
+.status[data-m="talent"] { background: var(--love); color: #2a0716; box-shadow: 0 0 0 1.2cqw rgba(255,122,184,.25); }
+@keyframes blink { 50% { opacity: .6; } }
+.energy { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2cqw; border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 1.4cqw 3cqw; font-size: 3.6cqw; }
+.energy .bar { flex: 1; }
+.energy .bar > i { background: linear-gradient(90deg, var(--lamp), var(--love)); }
+.energy span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rule { display: flex; align-items: center; gap: 2cqw; font-size: 3.5cqw; font-weight: 600; background: var(--panel); border-radius: 99px; padding: 1cqw 3cqw 1cqw 1cqw; width: fit-content; max-width: 100%; }
+.rule em { font-style: normal; background: var(--lamp); color: #2b1a00; border-radius: 99px; padding: .6cqw 2.2cqw; font-size: 3cqw; white-space: nowrap; }
+.rule span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; transition: opacity .3s; }
+
+/* scene */
+.scene { position: relative; flex: 1; min-height: 0; --deskH: 17cqw; }
+.window { position: absolute; right: 4cqw; top: 3cqw; width: 30cqw; height: 22cqw; border-radius: 2cqw; background: linear-gradient(180deg, #0c1230, #22306a); border: 1.2cqw solid #2b376b; overflow: hidden; opacity: .8; }
+.window i { position: absolute; bottom: 0; width: 4cqw; background: #0a0f28; }
+.window b { position: absolute; width: .9cqw; height: .9cqw; background: var(--lamp); opacity: .8; }
+.moon { position: absolute; width: 5cqw; height: 5cqw; border-radius: 50%; background: #fff6d6; right: 3cqw; top: 2.4cqw; box-shadow: 0 0 4cqw #fff6d6; }
+
+.door { position: absolute; left: 47cqw; bottom: var(--deskH); width: 22cqw; height: 46cqw; max-height: 85%; background: linear-gradient(180deg, rgba(120,150,230,.12), rgba(120,150,230,.05)); border: 1px solid var(--line); border-radius: 1cqw 1cqw 0 0; overflow: hidden; }
+.boss { position: absolute; left: 50%; bottom: 0; width: 22cqw; transform-origin: bottom center; transform: translateX(-50%) scale(.45); opacity: 0; transition: opacity .3s; filter: blur(1px); }
+.boss.near { filter: none; }
+
+.radar { position: absolute; left: 4cqw; top: 2.6cqw; width: 25cqw; height: 25cqw; border-radius: 50%; z-index: 3;
+  background: radial-gradient(circle, rgba(94,242,214,.08) 0 30%, transparent 31%), radial-gradient(circle, transparent 0 58%, rgba(94,242,214,.12) 59% 60%, transparent 61%), rgba(5,12,24,.82);
+  border: 1.2cqw solid var(--lamp); box-shadow: 0 0 5cqw rgba(255,194,94,.35); overflow: hidden; display: grid; place-items: center; transition: border-color .3s, box-shadow .3s; }
+.radar.warn { border-color: var(--alert); box-shadow: 0 0 7cqw rgba(255,79,109,.6); animation: pulse .6s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 2cqw rgba(255,79,109,.3); } }
+.sweep { position: absolute; inset: 0; background: conic-gradient(from 0deg, rgba(94,242,214,.45), transparent 22%); animation: spin 2.4s linear infinite; border-radius: 50%; }
+.radar.warn .sweep { background: conic-gradient(from 0deg, rgba(255,79,109,.55), transparent 22%); animation-duration: .9s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.blip { position: absolute; width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--alert); box-shadow: 0 0 2cqw var(--alert); left: 50%; top: 50%; transform: translate(-50%, -50%); transition: left .3s linear, top .3s linear; }
+.radar .rt { position: relative; text-align: center; line-height: 1; }
+.radar .rt b { font-family: var(--f-display); font-size: 8cqw; font-weight: 400; font-variant-numeric: tabular-nums; }
+.radar .rt small { display: block; font-size: 2.6cqw; color: var(--muted); margin-top: .8cqw; }
+.speed { position: absolute; left: 6cqw; top: 26cqw; z-index: 4; background: #fff; color: #222; border-radius: 99px; padding: .8cqw 2.8cqw; font-weight: 800; font-size: 3.6cqw; box-shadow: 0 1cqw 3cqw rgba(0,0,0,.3); font-variant-numeric: tabular-nums; }
+.speed b { color: var(--alert); }
+
+.monitor { position: absolute; left: 3cqw; bottom: calc(var(--deskH) + 5cqw); width: 46cqw; height: 32cqw; background: #1a1f2e; border-radius: 1.6cqw; padding: 1.2cqw; z-index: 2; box-shadow: 0 0 8cqw rgba(94,242,214,.18); }
+.monitor::after { content: ""; position: absolute; left: 50%; bottom: -5cqw; width: 4cqw; height: 5cqw; background: #1a1f2e; transform: translateX(-50%); }
+.monitor::before { content: ""; position: absolute; left: 50%; bottom: -5.4cqw; width: 16cqw; height: 1.4cqw; background: #1a1f2e; transform: translateX(-50%); border-radius: 1cqw; }
+.screen { position: relative; width: 100%; height: 100%; background: var(--code-bg); border-radius: .8cqw; overflow: hidden; }
+.code { position: absolute; inset: 0; padding: 1.4cqw 1.6cqw; font-family: var(--f-mono); font-size: 2.05cqw; line-height: 1.45; color: #cfd6ff; white-space: pre; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.code .ln { display: block; }
+.code .no { color: #47507a; display: inline-block; width: 3ch; }
+.code .k { color: #ff8fb8; } .code .s { color: #ffd479; } .code .c { color: #6f7ab0; } .code .f { color: var(--glow); } .code .n { color: #b9a4ff; }
+.caret { display: inline-block; width: .6em; height: 1.1em; background: var(--glow); vertical-align: -0.2em; animation: blink 1s steps(2) infinite; }
+.video { position: absolute; inset: 0; background: linear-gradient(180deg, #2a1546, #0e2a4a); display: grid; grid-template-rows: auto 1fr auto; padding: 1.4cqw; opacity: 0; transition: opacity .12s; }
+.video.on { opacity: 1; }
+.video .vt { font-size: 2.4cqw; font-weight: 600; }
+.video .pond { position: relative; overflow: hidden; }
+.video .fish { position: absolute; width: 11cqw; top: 30%; animation: swim 6s linear infinite; }
+.video .fish.f2 { width: 7cqw; top: 58%; animation-duration: 9s; animation-delay: -3s; }
+@keyframes swim { from { left: -14cqw; } to { left: 110%; } }
+.video .vp { height: .8cqw; background: rgba(255,255,255,.2); border-radius: 99px; overflow: hidden; }
+.video .vp i { display: block; height: 100%; width: 30%; background: var(--love); }
+.alttab { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(94,242,214,.9); color: #042a24; font-family: var(--f-mono); font-weight: 700; font-size: 4cqw; opacity: 0; pointer-events: none; }
+.alttab.go { animation: flash .35s; }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.lamp { position: absolute; right: 2cqw; bottom: var(--deskH); width: 10cqw; height: 30cqw; z-index: 1; }
+.lamp::before { content: ""; position: absolute; right: 4cqw; bottom: 0; width: 1.2cqw; height: 24cqw; background: #39406a; }
+.lamp::after { content: ""; position: absolute; right: 1cqw; top: 0; width: 10cqw; height: 5cqw; background: var(--lamp); border-radius: 5cqw 5cqw 1cqw 1cqw; box-shadow: 0 6cqw 14cqw rgba(255,194,94,.45); }
+.mug { position: absolute; right: 10cqw; bottom: var(--deskH); width: 7cqw; height: 7.5cqw; background: #e6e9f7; border-radius: 0 0 1.6cqw 1.6cqw; z-index: 4; }
+.mug::after { content: ""; position: absolute; right: -2.4cqw; top: 1.4cqw; width: 2.6cqw; height: 3.6cqw; border: .9cqw solid #e6e9f7; border-left: 0; border-radius: 0 2cqw 2cqw 0; }
+.mug.full::before { content: ""; position: absolute; left: 2cqw; top: -5cqw; width: 2cqw; height: 4cqw; border-radius: 50%; border-left: .6cqw solid rgba(255,255,255,.4); animation: steam 1.6s ease-in-out infinite; }
+@keyframes steam { 0% { transform: translateY(1cqw); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-2cqw); opacity: 0; } }
+
+.cat { position: absolute; right: 6cqw; bottom: calc(var(--deskH) - 7.875cqw); width: 56cqw; z-index: 3; overflow: visible; }
+.cat .eyes, .cat .mouth, .cat .phone, .cat .sweat, .cat .bang, .cat .mic { display: none; }
+.cat[data-m="work"] .e-open, .cat[data-m="work"] .m-w { display: inline; }
+.cat[data-m="slack"] .e-happy, .cat[data-m="slack"] .m-smile, .cat[data-m="slack"] .phone { display: inline; }
+.cat[data-m="caught"] .e-shock, .cat[data-m="caught"] .m-o, .cat[data-m="caught"] .sweat, .cat[data-m="caught"] .bang { display: inline; }
+.cat[data-m="talent"] .e-happy, .cat[data-m="talent"] .m-o, .cat[data-m="talent"] .mic { display: inline; }
+.cat.nervous .sweat { display: inline; }
+.cat[data-m="work"] .pl { animation: tap .18s ease-in-out infinite alternate; }
+.cat[data-m="work"] .pr { animation: tap .18s ease-in-out infinite alternate-reverse; }
+.cat[data-m="work"].fast .pl, .cat[data-m="work"].fast .pr { animation-duration: .09s; }
+@keyframes tap { to { transform: translateY(-7px); } }
+.cat .head { transform-origin: 160px 180px; animation: bob 3s ease-in-out infinite; }
+.cat[data-m="slack"] .head { animation: giggle 1.2s ease-in-out infinite; }
+.cat[data-m="talent"] .head { animation: sway .6s ease-in-out infinite alternate; }
+.cat[data-m="caught"] .head { animation: none; transform: translateY(6px); }
+@keyframes bob { 50% { transform: rotate(1.5deg); } }
+@keyframes giggle { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.cat .tail { transform-origin: 255px 255px; animation: tail 2.4s ease-in-out infinite; }
+@keyframes tail { 50% { transform: rotate(-14deg); } }
+
+.desk { position: absolute; left: 0; right: 0; bottom: 0; height: var(--deskH); background: linear-gradient(180deg, var(--desk) 0 12%, var(--desk2) 12% 100%); z-index: 3; display: grid; place-items: center; padding: 0 3cqw; }
+.sub { font-family: var(--f-display); font-size: 6cqw; color: #fff; text-align: center; -webkit-text-stroke: 1.4cqw #141414; paint-order: stroke fill; line-height: 1.15; text-wrap: balance; }
+.disclaim { position: absolute; right: 2.6cqw; bottom: .8cqw; font-size: 2.5cqw; color: rgba(30,18,6,.7); }
+
+.hearts { position: absolute; right: 6cqw; bottom: 22cqw; width: 14cqw; height: 60cqw; pointer-events: none; z-index: 6; }
+.hearts span { position: absolute; bottom: 0; left: 50%; font-size: 6cqw; animation: float 1.8s ease-out forwards; color: var(--love); }
+@keyframes float { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), -55cqw) scale(1.2); opacity: 0; } }
+
+.bubble { position: absolute; left: 30cqw; top: 6cqw; z-index: 7; max-width: 52cqw; background: #fff; color: #1b1d33; padding: 2.2cqw 3cqw; border-radius: 3cqw; font-weight: 800; font-size: 3.6cqw; box-shadow: 0 2cqw 6cqw rgba(0,0,0,.4); transform: scale(0); transform-origin: 20% 100%; transition: transform .2s; }
+.bubble.on { transform: scale(1); }
+.bubble::after { content: ""; position: absolute; left: 4cqw; bottom: -2.4cqw; border: 1.4cqw solid transparent; border-top-color: #fff; }
+
+.stamp { position: absolute; left: 50%; top: 36%; z-index: 8; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; pointer-events: none; border: 1.2cqw solid var(--alert); color: var(--alert); border-radius: 3cqw; padding: 2cqw 5cqw; font-family: var(--f-display); font-size: 9cqw; text-align: center; line-height: 1.1; background: rgba(20,6,12,.75); white-space: nowrap; }
+.stamp small { display: block; font-size: 4cqw; font-family: var(--f-body); font-weight: 800; }
+.stamp.go { animation: stamp 2.6s forwards; }
+.stamp.good { border-color: var(--work); color: var(--work); background: rgba(4,24,12,.75); }
+@keyframes stamp { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(-12deg) scale(2.4); } 10% { opacity: 1; transform: translate(-50%,-50%) rotate(-12deg) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-50%) rotate(-12deg) scale(1); } }
+.vignette { position: absolute; inset: 0; pointer-events: none; z-index: 2; box-shadow: inset 0 0 0 transparent; transition: box-shadow .3s; }
+.stage.danger .vignette { box-shadow: inset 0 0 24cqw rgba(255,79,109,.45); }
+.spot { position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .4s; background: radial-gradient(40cqw 60cqw at 70% 70%, rgba(255,240,200,.18), rgba(0,0,0,.55) 70%); }
+.stage.talent .spot { opacity: 1; }
+.confetti { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+.confetti i { position: absolute; top: -3cqw; width: 1.6cqw; height: 2.6cqw; animation: fall 2.4s linear forwards; }
+@keyframes fall { to { transform: translateY(130cqw) rotate(540deg); } }
+
+/* chat */
+.chat { position: relative; height: 31cqw; min-height: 130px; padding: 1.6cqw 3.4cqw 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.2cqw; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent, #000 32%); mask-image: linear-gradient(180deg, transparent, #000 32%); }
+.msg { align-self: flex-start; max-width: 92%; background: var(--panel); border-radius: 3cqw; padding: 1cqw 2.6cqw; font-size: 3.5cqw; line-height: 1.4; animation: up .25s ease-out; overflow-wrap: anywhere; }
+.msg .lv { display: inline-block; background: #6a7bd6; color: #fff; border-radius: 99px; font-size: 2.6cqw; padding: 0 1.6cqw; margin-right: 1.2cqw; font-weight: 800; vertical-align: .2em; }
+.msg .who { color: #9fb2ff; margin-right: .6em; }
+.msg.me { background: rgba(94,242,214,.16); }
+.msg.me .who { color: var(--glow); }
+.msg.sys { color: var(--muted); font-size: 3.1cqw; }
+.msg.gift { background: linear-gradient(90deg, rgba(255,122,184,.28), rgba(255,194,94,.12)); }
+.msg.gift b { color: var(--lamp); }
+@keyframes up { from { transform: translateY(8px); opacity: 0; } }
+.giftbanner { position: absolute; left: 3.4cqw; bottom: calc(100% + 1cqw); display: flex; align-items: center; gap: 2cqw; background: linear-gradient(90deg, var(--love), rgba(255,122,184,0)); border-radius: 99px; padding: 1cqw 8cqw 1cqw 1cqw; transform: translateX(-120%); transition: transform .3s; z-index: 6; }
+.giftbanner.on { transform: none; }
+.giftbanner .gi { width: 9cqw; height: 9cqw; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 5.6cqw; }
+.giftbanner .gt { font-size: 3.2cqw; line-height: 1.2; color: #2a0716; font-weight: 800; }
+.giftbanner .gx { font-family: var(--f-display); font-size: 8cqw; color: #fff; -webkit-text-stroke: 1cqw var(--love); paint-order: stroke fill; font-variant-numeric: tabular-nums; }
+.lower { position: relative; }
+
+/* bottom bar */
+.bar-bottom { display: flex; gap: 2cqw; align-items: center; padding: 2.4cqw 3.4cqw 3.4cqw; }
+.say { flex: 1; min-width: 0; height: 11cqw; border: 0; border-radius: 99px; background: var(--panel-solid); color: var(--ink); padding: 0 4cqw; font-size: 3.8cqw; font-family: var(--f-body); }
+.say::placeholder { color: var(--muted); }
+.ib { width: 11cqw; height: 11cqw; flex: none; border: 0; border-radius: 50%; background: var(--panel-solid); display: grid; place-items: center; font-size: 5cqw; position: relative; }
+.ib svg { width: 6cqw; height: 6cqw; }
+.ib.like { color: var(--love); }
+.ib.gift { background: linear-gradient(135deg, var(--love), var(--lamp)); }
+.ib.on { box-shadow: 0 0 0 2px var(--glow); }
+.ib:active { transform: scale(.92); }
+
+.drawer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--panel-solid); border-radius: 5cqw 5cqw 0 0; padding: 4cqw 3.4cqw 5cqw; transform: translateY(105%); transition: transform .25s; box-shadow: 0 -2cqw 8cqw rgba(0,0,0,.5); }
+.drawer.on { transform: none; }
+.drawer h3 { margin: 0 0 3cqw; font-family: var(--f-display); font-weight: 400; font-size: 5cqw; display: flex; justify-content: space-between; align-items: center; }
+.drawer h3 button { background: none; border: 0; color: var(--muted); font-size: 3.6cqw; }
+.gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; }
+.g { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 3cqw; padding: 2.4cqw 1.6cqw; display: grid; justify-items: center; gap: .6cqw; text-align: center; }
+.g:hover { border-color: var(--love); }
+.g .ic { font-size: 8cqw; line-height: 1.1; }
+.g b { font-size: 3.4cqw; }
+.g small { color: var(--muted); font-size: 2.6cqw; line-height: 1.3; }
+.g .price { color: var(--lamp); font-size: 2.8cqw; font-variant-numeric: tabular-nums; }
+
+/* console (side) */
+.console { width: 340px; flex: 0 0 auto; display: grid; gap: 16px; }
+.card { background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+.card h2 { font-family: var(--f-display); font-weight: 400; font-size: 22px; margin: 0 0 12px; letter-spacing: .02em; }
+.card p, .card li { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.card p { margin: 0 0 8px; }
+.card ul { margin: 0; padding-left: 18px; }
+.card b { color: var(--ink); }
+.ctrls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn { border: 1px solid var(--line); background: rgba(255,255,255,.04); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.btn:hover { border-color: var(--glow); }
+.btn.on { background: rgba(94,242,214,.14); border-color: var(--glow); }
+.btn.big { grid-column: 1 / -1; font-family: var(--f-display); font-weight: 400; font-size: 20px; justify-content: center; background: var(--glow); color: #042a24; border: 0; }
+.btn.big.toWork { background: var(--work); color: #06260f; }
+kbd { font-family: var(--f-mono); font-size: 11px; background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--muted); }
+.report { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.report div { display: grid; gap: 2px; }
+.report span { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.report b { font-size: 22px; font-variant-numeric: tabular-nums; font-family: var(--f-mono); }
+.log { font-family: var(--f-mono); font-size: 12px; color: var(--muted); max-height: 150px; overflow: auto; display: grid; gap: 4px; }
+.log .bad { color: var(--alert); } .log .ok { color: var(--work); } .log .pink { color: var(--love); }
+
+/* mobile control strip inside stage */
+.mctrl { display: none; position: absolute; left: 31.5cqw; top: 3cqw; z-index: 9; flex-direction: row; gap: 1.6cqw; }
+.mctrl button { width: 10cqw; height: 10cqw; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 3cqw; font-weight: 800; line-height: 1.1; }
+.mctrl button.on { border-color: var(--glow); color: var(--glow); }
+
+@media (max-width: 860px) {
+  .wrap { flex-direction: column; align-items: center; }
+  .console { width: min(440px, 100%); }
+}
+@media (max-width: 500px) {
+  body { padding-block: 0; padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); }
+  .stage { width: 100%; height: 100dvh; min-height: 560px; border-radius: 0; }
+  .console { padding: 16px max(16px, env(safe-area-inset-left, 0px)) 24px; }
+  .mctrl { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+}
+</style>
+
+<div class="wrap">
+<section class="stage" id="stage" aria-label="模拟直播间">
+  <div class="top">
+    <div class="host">
+      <div class="ava"><svg viewBox="40 0 240 200" width="100%" height="100%"><ellipse cx="160" cy="110" rx="88" ry="72" fill="#e4e6f2"/><path d="M85 70 L95 10 L135 50Z M235 70 L225 10 L185 50Z" fill="#e4e6f2"/><ellipse cx="125" cy="115" rx="12" ry="15" fill="#1b1d33"/><ellipse cx="195" cy="115" rx="12" ry="15" fill="#1b1d33"/><path d="M72 105 Q160 -20 248 105" stroke="#5ef2d6" stroke-width="12" fill="none"/></svg></div>
+      <div><b>夜班阿糯</b><small><span id="likes">4.9万</span> 本场点赞</small></div>
+      <button class="follow" id="follow">关注</button>
+    </div>
+    <div class="sp"></div>
+    <div class="viewers"><div class="vdots"><i style="background:#ffc25e"></i><i style="background:#6a7bd6"></i><i style="background:#ff7ab8"></i></div><span class="vcount" id="viewers">91</span></div>
+  </div>
+
+  <div class="hud">
+    <div class="debt">
+      <div><span class="lab">欠公司 </span><span class="num" id="debt">¥15,600</span></div>
+      <div class="pk">摸鱼联赛 PK · <span id="pkt">05:00</span><br><b id="pkus">119</b> : <span id="pkthem">140</span><div class="pkbar"><i class="us" id="pkbar" style="width:45%"></i><i class="them"></i></div></div>
+      <div class="bar" title="还债进度"><i id="debtbar"></i></div>
+    </div>
+    <div class="stats">
+      <span>专注 <b id="focus">21</b> 分 · 摸鱼 <b id="slacks">17</b> 次 · 被抓 <b id="caught">54</b> 次</span>
+      <span class="clock" id="clock">周二 14:46:33</span>
+    </div>
+    <div class="row">
+      <div class="status" id="status" data-m="work">专心工作中</div>
+      <div class="energy"><span>元气</span><div class="bar"><i id="ebar"></i></div><span id="etext">6/100</span></div>
+    </div>
+    <div class="rule"><em>员工守则</em><span id="rule">元气满 100 表演摸鱼才艺</span></div>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="window" id="window"><div class="moon"></div></div>
+    <div class="door"><svg class="boss" id="boss" viewBox="0 0 100 220" aria-hidden="true">
+      <circle cx="50" cy="34" r="22" fill="#05070f"/>
+      <path d="M14 220 L18 90 Q20 66 50 64 Q80 66 82 90 L86 220Z" fill="#05070f"/>
+      <path d="M46 66 L54 66 L58 120 L50 132 L42 120Z" fill="#ff4f6d"/>
+      <rect x="28" y="28" width="18" height="9" rx="3" fill="none" stroke="#9aa3c9" stroke-width="2"/><rect x="54" y="28" width="18" height="9" rx="3" fill="none" stroke="#9aa3c9" stroke-width="2"/>
+      <path d="M46 32 L54 32" stroke="#9aa3c9" stroke-width="2"/>
+      <rect x="66" y="120" width="22" height="28" rx="2" fill="#ffc25e"/>
+    </svg></div>
+    <div class="radar" id="radar" aria-label="老板距离">
+      <div class="sweep"></div><div class="blip" id="blip"></div>
+      <div class="rt"><b id="dist">6.2</b><small>米 · 老板距离</small></div>
+    </div>
+    <div class="speed">⚡ 手速 <b id="speed">×1.0</b></div>
+    <div class="monitor"><div class="screen">
+      <div class="code" id="code"></div>
+      <div class="video" id="video">
+        <div class="vt">《我在工位养了一条鱼》第 <span id="ep">37</span> 集</div>
+        <div class="pond">
+          <svg class="fish" viewBox="0 0 60 30"><path d="M5 15 Q20 0 40 15 Q20 30 5 15Z" fill="#ffc25e"/><path d="M40 15 L56 4 L56 26Z" fill="#ff7ab8"/><circle cx="14" cy="13" r="2.4" fill="#1b1d33"/></svg>
+          <svg class="fish f2" viewBox="0 0 60 30"><path d="M5 15 Q20 0 40 15 Q20 30 5 15Z" fill="#5ef2d6"/><path d="M40 15 L56 4 L56 26Z" fill="#6a7bd6"/><circle cx="14" cy="13" r="2.4" fill="#1b1d33"/></svg>
+        </div>
+        <div class="vp"><i id="vprog"></i></div>
+      </div>
+      <div class="alttab" id="alttab">Alt + Tab</div>
+    </div></div>
+    <div class="lamp"></div>
+
+    <svg class="cat" id="cat" data-m="work" viewBox="0 0 320 300" aria-label="主播阿糯">
+      <g class="tail"><path d="M245 262 Q305 240 296 186 Q292 164 274 172" stroke="var(--fur2)" stroke-width="18" fill="none" stroke-linecap="round"/></g>
+      <path d="M62 300 Q62 186 160 180 Q258 186 258 300Z" fill="var(--hood)"/>
+      <path d="M118 186 Q160 214 202 186" fill="none" stroke="var(--hood2)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M140 200 L136 236 M180 200 L184 236" stroke="#e6e9f7" stroke-width="4" stroke-linecap="round"/>
+      <g class="head">
+        <path d="M82 76 L92 8 L140 52Z" fill="var(--fur)"/><path d="M97 26 L104 58 L126 52Z" fill="var(--pink)"/>
+        <path d="M238 76 L228 8 L180 52Z" fill="var(--fur)"/><path d="M223 26 L216 58 L194 52Z" fill="var(--pink)"/>
+        <ellipse cx="160" cy="112" rx="90" ry="72" fill="var(--fur)"/>
+        <path d="M148 44 Q152 62 148 72 M160 42 L160 70 M172 44 Q168 62 172 72" stroke="var(--fur2)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g class="eyes e-open"><ellipse cx="124" cy="116" rx="14" ry="17" fill="var(--cat-ink)"/><circle cx="129" cy="109" r="5" fill="#fff"/><circle cx="119" cy="123" r="2.4" fill="#fff"/><ellipse cx="196" cy="116" rx="14" ry="17" fill="var(--cat-ink)"/><circle cx="201" cy="109" r="5" fill="#fff"/><circle cx="191" cy="123" r="2.4" fill="#fff"/></g>
+        <g class="eyes e-happy" fill="none" stroke="var(--cat-ink)" stroke-width="6" stroke-linecap="round"><path d="M108 120 Q124 100 140 120"/><path d="M180 120 Q196 100 212 120"/></g>
+        <g class="eyes e-shock"><circle cx="124" cy="114" r="18" fill="#fff" stroke="var(--cat-ink)" stroke-width="4"/><circle cx="124" cy="114" r="4" fill="var(--cat-ink)"/><circle cx="196" cy="114" r="18" fill="#fff" stroke="var(--cat-ink)" stroke-width="4"/><circle cx="196" cy="114" r="4" fill="var(--cat-ink)"/></g>
+        <ellipse cx="100" cy="142" rx="14" ry="8" fill="var(--pink)" opacity=".7"/><ellipse cx="220" cy="142" rx="14" ry="8" fill="var(--pink)" opacity=".7"/>
+        <path d="M154 134 L166 134 L160 141Z" fill="#ff8fa8"/>
+        <path class="mouth m-w" d="M146 146 Q153 154 160 145 Q167 154 174 146" fill="none" stroke="var(--cat-ink)" stroke-width="4" stroke-linecap="round"/>
+        <path class="mouth m-smile" d="M144 146 Q160 166 176 146Z" fill="#c2405e" stroke="var(--cat-ink)" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse class="mouth m-o" cx="160" cy="154" rx="9" ry="11" fill="#c2405e" stroke="var(--cat-ink)" stroke-width="4"/>
+        <g stroke="var(--fur2)" stroke-width="3" stroke-linecap="round"><path d="M76 132 L104 136 M78 148 L104 144 M244 132 L216 136 M242 148 L216 144"/></g>
+        <path d="M66 112 Q160 -28 254 112" stroke="#26305f" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <rect x="52" y="92" width="28" height="48" rx="12" fill="var(--glow)"/><rect x="240" y="92" width="28" height="48" rx="12" fill="var(--glow)"/>
+        <path class="sweat" d="M250 58 Q262 78 256 88 Q246 94 242 84 Q240 74 250 58Z" fill="#9fd8ff"/>
+        <text class="bang" x="268" y="44" font-size="54" font-weight="900" fill="var(--alert)" font-family="sans-serif">!</text>
+      </g>
+      <g class="mic"><rect x="226" y="190" width="10" height="70" rx="5" fill="#39406a"/><circle cx="231" cy="186" r="15" fill="var(--lamp)"/></g>
+      <rect x="0" y="255" width="320" height="45" fill="var(--desk)"/>
+      <rect x="0" y="261" width="320" height="39" fill="var(--desk2)"/>
+      <g class="phone"><rect x="134" y="196" width="52" height="74" rx="9" fill="#20233a"/><rect x="139" y="203" width="42" height="58" rx="4" fill="var(--glow)" opacity=".85"/><path d="M146 230 Q155 220 164 230 Q155 240 146 230Z M164 230 L172 224 L172 236Z" fill="#20233a"/></g>
+      <g class="paw pl"><ellipse cx="114" cy="256" rx="24" ry="15" fill="var(--fur)"/><path d="M106 262 L106 268 M114 263 L114 269 M122 262 L122 268" stroke="var(--fur2)" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="paw pr"><ellipse cx="206" cy="256" rx="24" ry="15" fill="var(--fur)"/><path d="M198 262 L198 268 M206 263 L206 269 M214 262 L214 268" stroke="var(--fur2)" stroke-width="3" stroke-linecap="round"/></g>
+    </svg>
+    <div class="mug full" id="mug"></div>
+    <div class="desk"><div class="sub" id="sub">老板在开会，今天的 KPI 稳了</div><div class="disclaim">模拟直播 · 观众与礼物均为虚构</div></div>
+    <div class="hearts" id="hearts"></div>
+    <div class="bubble" id="bubble">小糯，来我办公室一趟。</div>
+    <div class="stamp" id="stamp">被抓了！<small>罚款 ¥300</small></div>
+    <div class="vignette"></div>
+    <div class="spot"></div>
+    <div class="confetti" id="confetti"></div>
+    <div class="mctrl">
+      <button id="mToggle" aria-label="切换摸鱼">摸鱼</button>
+      <button id="mHide" aria-label="紧急切屏">切屏</button>
+      <button id="mAuto" class="on" aria-label="自动驾驶">自动</button>
+    </div>
+  </div>
+
+  <div class="lower">
+    <div class="giftbanner" id="gbanner"><div class="gi" id="gbi">🍭</div><div class="gt"><span id="gbw">yy_</span><br>送出 <span id="gbn">棒棒糖</span></div><div class="gx" id="gbx">×1</div></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+  </div>
+  <form class="bar-bottom" id="form" autocomplete="off">
+    <input class="say" id="say" maxlength="40" placeholder="说点什么… 试试「老板来了」" aria-label="发送弹幕">
+    <button type="button" class="ib" id="sound" aria-label="声音开关" title="声音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="soundWave" d="M17 9l4 6M21 9l-4 6"/></svg></button>
+    <button type="button" class="ib like" id="like" aria-label="点赞"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.8 0 6 3.8 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
+    <button type="button" class="ib gift" id="giftBtn" aria-label="送礼物"><svg viewBox="0 0 24 24" fill="none" stroke="#2a0716" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg></button>
+  </form>
+  <div class="drawer" id="drawer" role="dialog" aria-label="礼物">
+    <h3>送个礼物，帮阿糯续命 <button id="closeDrawer">收起</button></h3>
+    <div class="gifts" id="gifts"></div>
+  </div>
+</section>
+
+<aside class="console">
+  <div class="card">
+    <h2>主播控制台</h2>
+    <div class="ctrls">
+      <button class="btn big" id="toggle">开始摸鱼</button>
+      <button class="btn" id="hide">紧急切屏 <kbd>H</kbd></button>
+      <button class="btn on" id="auto">自动驾驶 <kbd>A</kbd></button>
+      <button class="btn" id="fakeBoss">召唤老板 <kbd>B</kbd></button>
+      <button class="btn" id="likeBtn2">疯狂点赞 <kbd>L</kbd></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>今日战报</h2>
+    <div class="report">
+      <div><span>代码行数 / KPI</span><b id="rLines">0/300</b></div>
+      <div><span>惊险切屏</span><b id="rClose">0</b></div>
+      <div><span>累计摸鱼</span><b id="rSlack">0:00</b></div>
+      <div><span>摸鱼险库存</span><b id="rShield">0</b></div>
+      <div><span>老板夸奖</span><b id="rPraise">0</b></div>
+      <div><span>才艺表演</span><b id="rTalent">0</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>怎么玩</h2>
+    <ul>
+      <li>雷达显示<b>老板距离</b>。老板走到 1 米内时你还在摸鱼，就会被抓并罚款。</li>
+      <li>老板进入 2.5 米会报警，按 <kbd>H</kbd> 紧急切屏。切得越晚越刺激，算一次<b>惊险切屏</b>。</li>
+      <li>认真工作能慢慢还债；被老板看到在写代码会被夸，再减 ¥100。</li>
+      <li>礼物：咖啡提升<b>手速</b>，摸鱼险抵一次被抓，出差券让老板离开 30 秒。</li>
+      <li>元气攒满 100，阿糯会表演摸鱼才艺。</li>
+      <li>弹幕可以发「摸鱼」「老板来了」「加油」「才艺」。<kbd>空格</kbd> 切换摸鱼 / 工作。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>事件记录</h2>
+    <div class="log" id="log"></div>
+  </div>
+</aside>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+const DEFAULT = {
+  mode: 'work', auto: true, focusSec: 21 * 60, slackCount: 17, caughtCount: 54, slackSec: 0,
+  debt: 15600, debtStart: 15600, energy: 6, speed: 1, likes: 49000, viewers: 91, follow: false,
+  lines: 0, kpi: 300, closeCalls: 0, praise: 0, talents: 0, shield: 0,
+  boss: { d: 6.2, target: 6, retarget: 4, away: 0, visited: false, angle: 0 },
+  pk: { us: 119, them: 140, t: 300 }, episode: 37, vprog: 0.3
+};
+let S;
+
+const stage = $('stage'), cat = $('cat');
+
+/* ───── code typed on the monitor ───── */
+const SNIPPETS = [
+`import time, random
+from office import Boss, Desk
+
+# 老板雷达 v2.3 —— 仅供学习交流
+def boss_distance() -> float:
+    """返回老板离工位的距离（米）"""
+    return Boss.radar.ping()
+
+def safe_to_slack(threshold: float = 2.5) -> bool:
+    return boss_distance() > threshold
+`,
+`while Desk.is_occupied():
+    if safe_to_slack():
+        slack(minutes=random.randint(1, 5))
+    else:
+        alt_tab()  # 手速决定命运
+        pretend_to_think(seconds=3)
+`,
+`class Debt:
+    def __init__(self, amount: int = 15600):
+        self.amount = amount
+
+    def repay(self, salary: float) -> None:
+        # 工资到账即还款，主打一个透明
+        self.amount -= salary * 0.0001
+`,
+`def write_weekly_report(done: list) -> str:
+    if not done:
+        done = ["对齐颗粒度", "拉通上下游", "沉淀方法论"]
+    return "\\n".join(f"- {x}" for x in done)
+`,
+`async def standup_meeting():
+    await asyncio.sleep(60 * 45)  # 站会 15 分钟
+    return "下次一定"
+`,
+`def fix_bug(bug_id: int) -> bool:
+    # TODO: 明天再说
+    print(f"bug #{bug_id} 是 feature")
+    return True
+`
+];
+const KW = /\b(import|from|def|return|while|if|else|class|async|await|for|in|not|None|True|self)\b/g;
+function hl(line) {
+  const esc = line.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const ci = esc.indexOf('#');
+  let body = ci >= 0 ? esc.slice(0, ci) : esc, com = ci >= 0 ? esc.slice(ci) : '';
+  body = body.replace(/("[^"]*"|'[^']*')/g, '\u0001$1\u0002')
+    .replace(KW, '<span class="k">$1</span>')
+    .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="n">$1</span>')
+    .replace(/\b([a-z_]+)(?=\()/g, '<span class="f">$1</span>')
+    .replace(/\u0001/g, '<span class="s">').replace(/\u0002/g, '</span>');
+  return body + (com ? '<span class="c">' + com + '</span>' : '');
+}
+let snip = 0, typed = 0, lineNo = 1, doneLines = [], charAcc = 0;
+function renderCode() {
+  const src = SNIPPETS[snip];
+  const cur = src.slice(0, typed).split('\n');
+  const shown = doneLines.concat(cur.map((l, i) => ({ n: lineNo + i, t: l })));
+  const last = shown.slice(-13);
+  $('code').innerHTML = last.map((l, i) => `<span class="ln"><span class="no">${l.n}</span>${hl(l.t)}${i === last.length - 1 ? '<span class="caret"></span>' : ''}</span>`).join('');
+}
+function typeChars(n) {
+  const src = SNIPPETS[snip];
+  for (let i = 0; i < n; i++) {
+    if (typed >= src.length) {
+      const ls = src.replace(/\n$/, '').split('\n');
+      ls.forEach((t, k) => doneLines.push({ n: lineNo + k, t }));
+      lineNo += ls.length; doneLines = doneLines.slice(-14);
+      snip = (snip + 1) % SNIPPETS.length; typed = 0;
+      return;
+    }
+    if (src[typed] === '\n') { S.lines++; }
+    typed++;
+    if (Math.random() < .35) sfx.key();
+  }
+}
+
+/* ───── chat ───── */
+const NAMES = ['yy_', '黄瓜大王', '钙奶', 'Bin', '不想上班', '工位守护者', '周五快乐', '老王不在', '摸鱼办主任', '咸鱼翻身失败', 'KPI战士', '带薪如厕', '提桶跑路', '加班到天明', '小李飞刀', '蒸汽波'];
+const CHAT = {
+  work: ['这敲的啥代码', '手速好快', '认真的阿糯好帅', '代码里写的啥啊哈哈', 'bug 是 feature 笑死', '打工人打工魂', '今天能还多少', '看着好解压'],
+  slack: ['摸！给我狠狠地摸', '这集我看过', '老板在哪老板在哪', '摸鱼才是第一生产力', '鱼好可爱', '带薪摸鱼最快乐', '我也在摸', '小心背后'],
+  warn: ['快切快切！！', '老板来了！！', '后面后面', '完了完了', '雷达红了', 'Alt+Tab 啊'],
+  caught: ['哈哈哈哈又被抓了', '欠太多了，服了', '罚款+1', '心疼阿糯', '老板好凶', '又欠了'],
+  praise: ['逃过一劫', '演技满分', '老板：不错', '影帝', '刚刚好险'],
+  talent: ['才艺！才艺！', '好听', '再来一个', '绝了', '这也算才艺吗哈哈']
+};
+const SUB = {
+  work: ['老板在开会，今天的 KPI 稳了', '这个 bug 我五分钟就能修好', '谢谢大家的咖啡，手速起飞', '写完这行就摸一下下', '今天也是认真上班的一天', '代码写得好，债就还得早'],
+  slack: ['就看一集，真的就一集', '这个鱼也太可爱了吧', '雷达还是绿的，放心摸', '大家帮我盯着点老板', '带薪看剧，快乐加倍'],
+  caught: ['我、我在查资料！', '老板这是学习视频……', '这个月又白干了', '下次一定不摸了（大概）'],
+  talent: ['给大家表演一个键盘弹《小星星》', '单手盲打绕口令，准备开始', '用工牌表演一个大变活人', '用鼠标滚轮打一段节奏']
+};
+const BOSS_LINES = ['小糯，来我办公室一趟。', '上班时间看什么呢？', '这就是你说的「查资料」？', '这个月绩效，你懂的。'];
+const PRAISE_LINES = ['嗯，不错，继续保持。', '这代码写得挺好。', '年轻人就是要有干劲。'];
+
+function addMsg(html, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'msg ' + cls; el.innerHTML = html;
+  const c = $('chat'); c.appendChild(el);
+  while (c.children.length > 24) c.firstChild.remove();
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function viewerSay(text, name = pick(NAMES)) {
+  addMsg(`<span class="lv">${Math.floor(rand(3, 30))}</span><span class="who">${esc(name)}：</span>${esc(text)}`);
+}
+function sysSay(text) { addMsg(esc(text), 'sys'); }
+function log(text, cls = '') {
+  const el = document.createElement('div');
+  const t = new Date();
+  el.className = cls; el.textContent = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}  ${text}`;
+  const l = $('log'); l.prepend(el);
+  while (l.children.length > 40) l.lastChild.remove();
+}
+
+let subTimer = 0, subFull = '', subShown = 0;
+function say(text) { subFull = text; subShown = 0; subTimer = 7; }
+
+/* ───── gifts ───── */
+const GIFTS = [
+  { id: 'candy', ic: '🍭', name: '棒棒糖', price: 1, desc: '元气 +2', fx: () => { S.energy += 2; S.debt -= 1; } },
+  { id: 'coffee', ic: '☕', name: '冰美式', price: 10, desc: '手速 +0.4', fx: () => { S.speed = Math.min(6, S.speed + .4); S.energy += 4; S.debt -= 10; } },
+  { id: 'shield', ic: '🛡️', name: '摸鱼险', price: 52, desc: '抵一次被抓', fx: () => { S.shield++; S.energy += 6; S.debt -= 52; } },
+  { id: 'trip', ic: '✈️', name: '老板出差券', price: 99, desc: '老板离开 30 秒', fx: () => { S.boss.away = 30; S.boss.target = 8; S.energy += 10; S.debt -= 99; } },
+  { id: 'kbd', ic: '⌨️', name: '机械键盘', price: 199, desc: '手速 +1.0', fx: () => { S.speed = Math.min(6, S.speed + 1); S.energy += 20; S.debt -= 199; } },
+  { id: 'rocket', ic: '🚀', name: '还债火箭', price: 520, desc: '帮还 ¥520', fx: () => { S.debt -= 520; S.energy += 40; } }
+];
+$('gifts').innerHTML = GIFTS.map(g => `<button class="g" data-g="${g.id}"><span class="ic">${g.ic}</span><b>${g.name}</b><small>${g.desc}</small><span class="price">${g.price} 钻</span></button>`).join('');
+let combo = { who: '', id: '', n: 0, t: 0 };
+function sendGift(id, who, n = 1) {
+  const g = GIFTS.find(x => x.id === id);
+  for (let i = 0; i < n; i++) g.fx();
+  S.pk.us += g.price * n;
+  if (combo.who === who && combo.id === id && combo.t > 0) combo.n += n; else combo = { who, id, n, t: 0 };
+  combo.t = 3;
+  $('gbi').textContent = g.ic; $('gbw').textContent = who; $('gbn').textContent = g.name; $('gbx').textContent = '×' + combo.n;
+  $('gbanner').classList.add('on');
+  addMsg(`<span class="who">${esc(who)}</span>送出 ${g.ic} <b>${g.name} ×${n}</b>`, 'gift');
+  if (g.price >= 99) burst(g.price >= 520 ? 70 : 36);
+  if (id === 'trip') { log(`${who} 送出出差券，老板离开 30 秒`, 'pink'); say('老板出差了！！！感谢' + who); }
+  else if (id === 'shield') log(`${who} 送了摸鱼险，库存 ${S.shield}`, 'pink');
+  else if (g.price >= 199) log(`${who} 送出${g.name}`, 'pink');
+  sfx.gift();
+}
+
+/* ───── effects ───── */
+function heart() {
+  const h = document.createElement('span');
+  h.textContent = pick(['♥', '♥', '❤', '✦']);
+  h.style.setProperty('--dx', rand(-30, 30) + 'px');
+  h.style.color = pick(['var(--love)', 'var(--lamp)', 'var(--glow)']);
+  $('hearts').appendChild(h);
+  setTimeout(() => h.remove(), 1800);
+}
+function burst(n) {
+  const c = $('confetti');
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i');
+    p.style.left = rand(0, 100) + '%';
+    p.style.background = pick(['var(--love)', 'var(--lamp)', 'var(--glow)', '#fff', 'var(--work)']);
+    p.style.animationDelay = rand(0, .6) + 's';
+    p.style.animationDuration = rand(1.6, 2.8) + 's';
+    c.appendChild(p);
+    setTimeout(() => p.remove(), 3600);
+  }
+}
+function stampShow(title, small, good) {
+  const s = $('stamp');
+  s.innerHTML = `${title}<small>${small}</small>`;
+  s.classList.toggle('good', !!good);
+  s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
+}
+let bubbleT = 0;
+function bubble(text) { $('bubble').textContent = text; $('bubble').classList.add('on'); bubbleT = 3; }
+function altTab() { const a = $('alttab'); a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); sfx.swoosh(); }
+
+/* ───── sound (off until the viewer turns it on) ───── */
+const sfx = (() => {
+  let ctx = null, on = false;
+  function tone(f, d = .08, type = 'square', v = .05, slide = 0) {
+    if (!on || !ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .02);
+  }
+  return {
+    toggle() {
+      on = !on;
+      if (on && !ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { on = false; } }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return on;
+    },
+    key() { tone(rand(1800, 2600), .02, 'square', .012); },
+    step() { tone(90, .12, 'sine', .25, -30); },
+    alarm() { tone(880, .12, 'square', .05); setTimeout(() => tone(660, .12, 'square', .05), 140); },
+    caught() { tone(520, .5, 'sawtooth', .08, -400); },
+    gift() { tone(1046, .1, 'triangle', .07); setTimeout(() => tone(1568, .16, 'triangle', .07), 90); },
+    swoosh() { tone(400, .15, 'sine', .08, 900); },
+    good() { [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, .14, 'triangle', .07), i * 90)); }
+  };
+})();
+
+/* ───── modes ───── */
+let modeT = 0, autoT = rand(12, 25), reactT = -1, nearAlarm = false;
+function setMode(m) {
+  if (S.mode === m) return;
+  const prev = S.mode;
+  S.mode = m;
+  if (m === 'slack') { S.slackCount++; S.episode++; S.vprog = rand(0, .5); say(pick(SUB.slack)); log('开始摸鱼'); autoT = rand(10, 22); }
+  if (m === 'work' && prev === 'slack') {
+    altTab();
+    if (S.boss.d < 2.5) { S.closeCalls++; log(`惊险切屏！老板距离 ${S.boss.d.toFixed(1)} 米`, 'ok'); viewerSay(pick(CHAT.praise)); }
+    say(pick(SUB.work)); autoT = rand(14, 30);
+  }
+  if (m === 'work' && prev !== 'slack') autoT = rand(14, 30);
+}
+function toggleManual() {
+  if (S.mode === 'caught' || S.mode === 'talent') return;
+  setMode(S.mode === 'work' ? 'slack' : 'work');
+}
+function hide() { if (S.mode === 'slack') setMode('work'); }
+
+function bossArrives() {
+  S.boss.visited = true;
+  if (S.mode === 'slack') {
+    if (S.shield > 0) {
+      S.shield--; altTab(); S.mode = 'work';
+      stampShow('摸鱼险生效', '本次被抓已理赔', true); sfx.good();
+      bubble('嗯？刚刚屏幕上是什么？算了。'); log('摸鱼险抵掉一次被抓', 'ok');
+      return;
+    }
+    const fine = Math.round(rand(2, 6)) * 100;
+    S.mode = 'caught'; modeT = 3.2; S.caughtCount++; S.debt += fine;
+    stampShow(`被抓了！×${S.caughtCount}`, `罚款 ¥${fine}`); bubble(pick(BOSS_LINES)); say(pick(SUB.caught));
+    stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+    sfx.caught(); log(`被老板抓到摸鱼，罚款 ¥${fine}`, 'bad');
+    for (let i = 0; i < 3; i++) setTimeout(() => viewerSay(pick(CHAT.caught)), 300 + i * 500);
+  } else if (S.mode === 'work') {
+    S.praise++; S.debt -= 100; bubble(pick(PRAISE_LINES)); sfx.good();
+    stampShow('老板夸奖', '绩效 +1 · 债务 -¥100', true); log('老板路过，看到你在写代码，债务 -¥100', 'ok');
+    viewerSay(pick(CHAT.praise));
+  } else {
+    bubble('……这是在干嘛？');
+  }
+}
+function startTalent() {
+  S.energy = 0; S.talents++; S.mode = 'talent'; modeT = 6;
+  stage.classList.add('talent'); burst(50); say(pick(SUB.talent));
+  log('元气满了，开始表演才艺', 'pink');
+  for (let i = 0; i < 3; i++) setTimeout(() => viewerSay(pick(CHAT.talent)), 600 + i * 1200);
+}
+
+/* ───── main loop ───── */
+let simChatT = 1, simGiftT = 5, ruleI = 0, ruleT = 5, stepT = 0, saveT = 0;
+const RULES = ['元气满 100 表演摸鱼才艺', '老板 1 米内必须在写代码', '一杯冰美式，手速 +0.4', '摸鱼险可抵一次被抓', '出差券让老板离开 30 秒', '被老板夸奖，债务 -¥100'];
+
+function tick(dt) {
+  const B = S.boss;
+  // boss movement
+  if (B.away > 0) { B.away -= dt; B.target = 8; }
+  B.retarget -= dt;
+  if (B.retarget <= 0) {
+    B.retarget = rand(3, 7);
+    B.target = B.away > 0 ? 8 : (Math.random() < .34 ? rand(.3, .9) : rand(3, 8));
+  }
+  const dir = Math.sign(B.target - B.d);
+  B.d = clamp(B.d + dir * Math.min(Math.abs(B.target - B.d), dt * (dir < 0 ? .8 : 1.4)), .3, 8);
+  B.angle += dt * .8;
+  if (B.d < 1 && !B.visited) { bossArrives(); B.target = rand(5, 8); B.retarget = rand(4, 8); }
+  if (B.d > 3) B.visited = false;
+  if (B.d < 2.5) {
+    stepT -= dt;
+    if (stepT <= 0) { stepT = .45; sfx.step(); }
+    if (!nearAlarm) { nearAlarm = true; if (S.mode === 'slack') { sfx.alarm(); viewerSay(pick(CHAT.warn)); } }
+  } else nearAlarm = false;
+
+  // modes
+  if (S.mode === 'work') {
+    S.focusSec += dt; S.debt -= dt * .6;
+    charAcc += dt * 14 * S.speed;
+    const n = Math.floor(charAcc); charAcc -= n; if (n) typeChars(n);
+    if (S.auto) { autoT -= dt; if (autoT <= 0 && B.d > 4) setMode('slack'); }
+  } else if (S.mode === 'slack') {
+    S.slackSec += dt; S.energy += dt * .5; S.vprog = (S.vprog + dt / 40) % 1;
+    if (S.auto) {
+      autoT -= dt;
+      if (B.d < 2.6 && reactT < 0) reactT = rand(.2, 2.2) / Math.sqrt(S.speed);
+      if (reactT >= 0) { reactT -= dt; if (reactT < 0) { reactT = -1; setMode('work'); } }
+      else if (autoT <= 0) setMode('work');
+    }
+  } else {
+    modeT -= dt;
+    if (modeT <= 0) { stage.classList.remove('talent'); S.mode = 'work'; autoT = rand(10, 25); say(pick(SUB.work)); }
+  }
+  if (S.mode !== 'slack') reactT = -1;
+
+  S.speed = Math.max(1, S.speed - dt * .015);
+  S.energy = clamp(S.energy, 0, 100);
+  if (S.energy >= 100 && (S.mode === 'work' || S.mode === 'slack')) startTalent();
+
+  // simulated room
+  simChatT -= dt;
+  if (simChatT <= 0) {
+    simChatT = rand(1.2, 3.2);
+    const pool = B.d < 2.5 && S.mode === 'slack' ? CHAT.warn : (S.mode === 'caught' ? CHAT.caught : CHAT[S.mode]);
+    viewerSay(pick(pool));
+    S.viewers = clamp(S.viewers + Math.round(rand(-2, 3)), 40, 999);
+    if (Math.random() < .2) sysSay(`${pick(NAMES)} 来了`);
+  }
+  simGiftT -= dt;
+  if (simGiftT <= 0) {
+    simGiftT = rand(7, 16);
+    const r = Math.random();
+    const id = r < .55 ? 'candy' : r < .8 ? 'coffee' : r < .9 ? 'shield' : r < .96 ? 'trip' : 'kbd';
+    sendGift(id, pick(NAMES), id === 'candy' ? Math.ceil(rand(1, 12)) : 1);
+  }
+  if (Math.random() < dt * 1.2) { S.likes += Math.ceil(rand(1, 8)); S.energy += .2; if (Math.random() < .5) heart(); }
+  S.pk.t -= dt; S.pk.them += dt * rand(0, 1.6);
+  if (S.pk.t <= 0) {
+    const win = S.pk.us >= S.pk.them;
+    sysSay(win ? '摸鱼联赛 PK 获胜！全员元气 +20' : '摸鱼联赛 PK 惜败，下一轮再战');
+    log(win ? 'PK 获胜' : 'PK 失败', win ? 'ok' : 'bad');
+    if (win) { S.energy += 20; burst(40); }
+    S.pk = { us: 0, them: 0, t: 300 };
+  }
+  if (combo.t > 0) { combo.t -= dt; if (combo.t <= 0) $('gbanner').classList.remove('on'); }
+  if (bubbleT > 0) { bubbleT -= dt; if (bubbleT <= 0) $('bubble').classList.remove('on'); }
+  ruleT -= dt; if (ruleT <= 0) { ruleT = 5; ruleI = (ruleI + 1) % RULES.length; $('rule').textContent = RULES[ruleI]; }
+  subTimer -= dt;
+  if (subTimer <= 0) say(pick(SUB[S.mode] || SUB.work));
+  subShown = Math.min(subFull.length, subShown + dt * 18);
+}
+
+const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+function render() {
+  const B = S.boss;
+  stage.dataset.mode = S.mode;
+  cat.dataset.m = S.mode;
+  cat.classList.toggle('nervous', S.mode === 'slack' && B.d < 2.6);
+  cat.classList.toggle('fast', S.speed >= 2);
+  stage.classList.toggle('danger', S.mode === 'slack' && B.d < 2.5);
+  const st = $('status'); st.dataset.m = S.mode;
+  st.textContent = { work: '专心工作中', slack: '摸鱼中', caught: '被抓了！', talent: '才艺表演中' }[S.mode];
+  $('video').classList.toggle('on', S.mode === 'slack');
+  $('ep').textContent = S.episode; $('vprog').style.width = (S.vprog * 100).toFixed(1) + '%';
+
+  const dn = $('debt');
+  dn.textContent = S.debt >= 0 ? '¥' + fmt(S.debt) : '已还清 +¥' + fmt(-S.debt);
+  dn.classList.toggle('down', S.debt < S.debtStart);
+  $('debtbar').style.width = clamp((S.debtStart - S.debt) / S.debtStart * 100, 0, 100) + '%';
+  $('pkus').textContent = fmt(S.pk.us); $('pkthem').textContent = fmt(S.pk.them);
+  $('pkbar').style.width = clamp(S.pk.us / Math.max(1, S.pk.us + S.pk.them) * 100, 4, 96) + '%';
+  const pt = Math.max(0, Math.ceil(S.pk.t));
+  $('pkt').textContent = String(Math.floor(pt / 60)).padStart(2, '0') + ':' + String(pt % 60).padStart(2, '0');
+
+  $('focus').textContent = Math.floor(S.focusSec / 60);
+  $('slacks').textContent = S.slackCount; $('caught').textContent = S.caughtCount;
+  const now = new Date();
+  $('clock').textContent = `${WD[now.getDay()]} ${now.toTimeString().slice(0, 8)}`;
+  $('ebar').style.width = S.energy + '%'; $('etext').textContent = Math.floor(S.energy) + '/100';
+  $('likes').textContent = S.likes >= 10000 ? (S.likes / 10000).toFixed(1) + '万' : S.likes;
+  $('viewers').textContent = S.viewers;
+  $('speed').textContent = '×' + S.speed.toFixed(1);
+
+  $('dist').textContent = B.away > 0 ? '出差' : B.d.toFixed(1);
+  $('radar').classList.toggle('warn', B.d < 2.5 && B.away <= 0);
+  const r = clamp(B.d / 8, .05, 1) * 42;
+  $('blip').style.left = (50 + Math.cos(B.angle) * r) + '%';
+  $('blip').style.top = (50 + Math.sin(B.angle) * r) + '%';
+  const boss = $('boss');
+  const near = clamp((4.5 - B.d) / 4, 0, 1);
+  boss.style.opacity = B.away > 0 ? 0 : near;
+  boss.style.transform = `translateX(-50%) scale(${.45 + near * .55})`;
+  boss.classList.toggle('near', B.d < 1.5);
+
+  $('sub').textContent = subFull.slice(0, Math.floor(subShown)) || ' ';
+  $('mug').classList.toggle('full', S.speed > 1.05);
+
+  const tg = $('toggle');
+  tg.textContent = S.mode === 'slack' ? '回去工作' : '开始摸鱼';
+  tg.classList.toggle('toWork', S.mode === 'slack');
+  $('mToggle').textContent = S.mode === 'slack' ? '工作' : '摸鱼';
+  $('auto').classList.toggle('on', S.auto); $('mAuto').classList.toggle('on', S.auto);
+  $('rLines').textContent = `${S.lines}/${S.kpi}`;
+  $('rClose').textContent = S.closeCalls;
+  const ss = Math.floor(S.slackSec);
+  $('rSlack').textContent = `${Math.floor(ss / 60)}:${String(ss % 60).padStart(2, '0')}`;
+  $('rShield').textContent = S.shield; $('rPraise').textContent = S.praise; $('rTalent').textContent = S.talents;
+  $('follow').textContent = S.follow ? '已关注' : '关注'; $('follow').classList.toggle('on', S.follow);
+}
+
+let last = performance.now(), codeAcc = 0;
+function frame(t) {
+  const dt = Math.min(.1, (t - last) / 1000); last = t;
+  tick(dt); render();
+  codeAcc += dt; if (codeAcc > .05) { codeAcc = 0; renderCode(); }
+  requestAnimationFrame(frame);
+}
+
+/* ───── input ───── */
+function manual(fn) { S.auto = false; fn(); }
+$('toggle').onclick = () => manual(toggleManual);
+$('mToggle').onclick = () => manual(toggleManual);
+$('hide').onclick = () => manual(hide);
+$('mHide').onclick = () => manual(hide);
+const flipAuto = () => { S.auto = !S.auto; sysSay(S.auto ? '自动驾驶已开启' : '你接管了阿糯，小心老板'); autoT = rand(8, 16); };
+$('auto').onclick = flipAuto; $('mAuto').onclick = flipAuto;
+const summon = () => { S.boss.away = 0; S.boss.target = .4; S.boss.retarget = 8; log('你召唤了老板', 'bad'); };
+$('fakeBoss').onclick = summon;
+function like() { S.likes++; S.energy += .6; heart(); }
+$('like').onclick = like;
+$('likeBtn2').onclick = () => { for (let i = 0; i < 8; i++) setTimeout(like, i * 70); };
+$('follow').onclick = () => { S.follow = !S.follow; if (S.follow) { sysSay('你关注了夜班阿糯'); S.energy += 5; } };
+$('giftBtn').onclick = () => $('drawer').classList.toggle('on');
+$('closeDrawer').onclick = () => $('drawer').classList.remove('on');
+$('gifts').onclick = e => { const b = e.target.closest('[data-g]'); if (b) sendGift(b.dataset.g, '你'); };
+$('sound').onclick = () => {
+  const on = sfx.toggle();
+  $('sound').classList.toggle('on', on);
+  $('soundWave').setAttribute('d', on ? 'M16 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12' : 'M17 9l4 6M21 9l-4 6');
+};
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('say').value.trim(); if (!v) return;
+  $('say').value = '';
+  addMsg(`<span class="who">你：</span>${esc(v)}`, 'me');
+  if (/老板来了|老板来啦|快切/.test(v)) {
+    if (S.mode === 'slack') { setTimeout(() => { hide(); say(S.boss.d > 4 ? '吓死我了，老板根本没来！' : '谢谢提醒！好险好险'); }, 400); }
+    else setTimeout(() => viewerSay('哪呢哪呢'), 500);
+  } else if (/摸鱼|摸/.test(v)) {
+    if (S.mode === 'work' && S.boss.d > 3) setTimeout(() => { setMode('slack'); say('观众说摸，那就摸一会儿'); }, 600);
+    else if (S.mode === 'work') setTimeout(() => say('雷达还红着呢，等会儿再摸'), 600);
+  } else if (/加油|冲/.test(v)) { S.speed = Math.min(6, S.speed + .15); setTimeout(() => say('收到加油，手速 +0.15'), 500); }
+  else if (/才艺|表演/.test(v)) { S.energy += 8; setTimeout(() => say('元气 +8，满 100 就表演'), 500); }
+  else if (Math.random() < .5) setTimeout(() => viewerSay(pick(['同意', '+1', '哈哈哈', '说得对'])), 700);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); manual(toggleManual); }
+  else if (k === 'h') manual(hide);
+  else if (k === 'a') flipAuto();
+  else if (k === 'b') summon();
+  else if (k === 'l') like();
+  else if (k === 'escape') $('drawer').classList.remove('on');
+});
+
+/* window city lights */
+(() => {
+  const w = $('window');
+  [[6, 60], [22, 40], [38, 75], [54, 50], [70, 65], [86, 35]].forEach(([l, h]) => {
+    const b = document.createElement('i'); b.style.left = l + '%'; b.style.height = h + '%'; w.appendChild(b);
+    for (let i = 0; i < 3; i++) { const d = document.createElement('b'); d.style.left = (l + 1 + Math.random() * 2) + '%'; d.style.bottom = rand(5, h - 8) + '%'; d.style.opacity = Math.random() < .5 ? .9 : .25; w.appendChild(d); }
+  });
+})();
+
+function start(data) {
+  S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), data || {});
+  if (S.mode === 'caught' || S.mode === 'talent') S.mode = 'work';
+  // a warm, mid-shift opening state
+  typeChars(240);
+  say(SUB.work[0]);
+  ['这敲的啥代码', '还挺好听', '欠太多了，服了，不能举报了'].forEach((m, i) => viewerSay(m, ['钙奶', '黄瓜大王', 'PER'][i]));
+  sysSay('Bin 分享了直播');
+  sendGift('candy', 'yy_', 11);
+  renderCode(); render();
+  requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
